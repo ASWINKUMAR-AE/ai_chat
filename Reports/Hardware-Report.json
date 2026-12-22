@@ -1,0 +1,16 @@
+﻿{
+    "timestamp":  "2026-12-22T11:54:40.9210608+05:30",
+    "manufacturer":  "Acer",
+    "model":  "Aspire Lite AL15-52",
+    "os":  "Microsoft Windows 11 Home Single Language 64-bit (Build 26300)",
+    "cpu_name":  "12th Gen Intel(R) Core(TM) i5-1235U",
+    "physical_cores":  10,
+    "logical_processors":  12,
+    "total_ram_gb":  7.71,
+    "available_ram_gb":  1.09,
+    "gpu_name":  "Intel(R) UHD Graphics",
+    "gpu_driver":  "32.0.101.7080",
+    "f_drive_filesystem":  "exFAT",
+    "f_drive_size_gb":  119.08,
+    "f_drive_free_gb":  104.55
+}

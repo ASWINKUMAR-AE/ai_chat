@@ -1,0 +1,59 @@
+{
+  "audit_date": "2026-12-22",
+  "overall_score": 67,
+  "max_score": 100,
+  "verdict": "PARTIALLY WORKING",
+  "hardware": {
+    "model": "Acer Aspire Lite AL15-52",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "cores": 10,
+    "logical_processors": 12,
+    "total_ram_gb": 7.71,
+    "gpu": "Intel(R) UHD Graphics",
+    "gpu_driver": "32.0.101.7080",
+    "os": "Microsoft Windows 11 Home Single Language 64-bit Build 26300"
+  },
+  "versions": {
+    "deskdive": "0.4.2",
+    "llmfit": "1.1.26",
+    "ollama": "0.40.25",
+    "model": "qwen3-vl:2b"
+  },
+  "status_summary": {
+    "hardware_detection": "PASS",
+    "llmfit": "PASS",
+    "ollama_server": "PASS",
+    "local_ai_model": "PASS",
+    "vision_recognition": "PASS (semantic 11/11; raw coords FAIL)",
+    "deskdive_connection": "PASS",
+    "mouse_control": "BLOCKED",
+    "keyboard_control": "BLOCKED",
+    "application_control": "BLOCKED",
+    "browser_automation": "BLOCKED",
+    "voice_recognition": "UNSUPPORTED",
+    "offline_operation": "PASS",
+    "f_drive_storage": "FAIL (minor empty dir on C:)",
+    "source_code_integrity": "PASS",
+    "startup_launcher": "PASS",
+    "security_controls": "PASS"
+  },
+  "performance": {
+    "stress_10req_avg_wall_ms": 205.4,
+    "stress_10req_min_wall_ms": 168,
+    "stress_10req_max_wall_ms": 293,
+    "stress_10req_avg_tps": 24.41,
+    "stress_10req_failed": 0,
+    "streaming_ttft_ms": 402,
+    "cold_load_ms": 22083,
+    "vision_avg_wall_ms": 74181,
+    "vision_prompt_eval_avg_ms": 66229,
+    "free_ram_start_gb": 0.95,
+    "free_ram_end_gb": 0.78
+  },
+  "counts": {
+    "total_tests_executed": 47,
+    "passed": 30,
+    "failed": 5,
+    "blocked": 12
+  }
+}

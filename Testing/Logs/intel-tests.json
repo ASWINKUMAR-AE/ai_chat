@@ -1,0 +1,66 @@
+﻿[
+    {
+        "Test":  "T01_BasicMath",
+        "WallMs":  1069,
+        "PromptEvalMs":  301.2,
+        "EvalTokens":  4,
+        "TPS":  22.89,
+        "Content":  "960"
+    },
+    {
+        "Test":  "T02_Instruction",
+        "WallMs":  234,
+        "PromptEvalMs":  158.8,
+        "EvalTokens":  2,
+        "TPS":  34.99,
+        "Content":  "SUCCESS"
+    },
+    {
+        "Test":  "T03_StructuredJSON",
+        "WallMs":  1048,
+        "PromptEvalMs":  258.3,
+        "EvalTokens":  14,
+        "TPS":  18.25,
+        "Content":  "{\"action\": \"open_app\", \"application\": \"Calculator\"}"
+    },
+    {
+        "Test":  "T04_MultiStepMath",
+        "WallMs":  5015,
+        "PromptEvalMs":  321.5,
+        "EvalTokens":  64,
+        "TPS":  13.7,
+        "Content":  "Let\u0027s go step by step:\n\n1. **Multiply 25 by 4**  \n   $ 25 \\times 4 = 100 $\n\n2. **Add 50**  \n   $ 100 + 50 = 150 $\n\n3. **Divide"
+    },
+    {
+        "Test":  "T05_JavaReverse",
+        "WallMs":  12305,
+        "PromptEvalMs":  172.3,
+        "EvalTokens":  160,
+        "TPS":  13.21,
+        "Content":  "Here\u0027s a Java method to reverse a string:\n\n```java\npublic static String reverseString(String str) {\n    if (str == null) {\n        return null;\n    }\n    \n    StringBuilder sb = new StringBuilder(str);\n    return sb.reverse().toString();\n}\n```\n\n**Alternative implementation using character array:**\n\n```java\npublic static String reverseString(String str) {\n    if (str == null) {\n        return null;\n    }\n    \n    char[] chars = str.toCharArray();\n    int left = 0;\n    int right = chars.length - 1;\n    \n    while (left \u003c right) {\n        char temp = chars[left];\n        chars[left] = chars[right];\n        chars[right] = temp;\n        left++;\n        right--;\n    }\n    \n    return new String(chars"
+    },
+    {
+        "Test":  "T06_Tamil",
+        "WallMs":  11095,
+        "PromptEvalMs":  494,
+        "EvalTokens":  128,
+        "TPS":  12.11,
+        "Content":  "வணக்கம்! அதே முடியும், அதே முடியும், அதே முடியும்... இது என்ன செய்ய முடியும் என்பது அதே முடியும் என்பது அதே முடியும் என்பது"
+    },
+    {
+        "Test":  "T07_Tanglish",
+        "WallMs":  8224,
+        "PromptEvalMs":  339.7,
+        "EvalTokens":  96,
+        "TPS":  12.34,
+        "Content":  "The user wants to calculate the **\"pannu\"** of **25 divided by 4**, which is a **mathematical operation** involving division.\n\nLet’s break it down:\n\n- The **user is asking**: \"Calculator open panni 25 into 4 calculate pannu.\"\n- The **wording is unclear**, but the **intent** seems to be:  \n  \"Calculate 25 divided by 4\" and the result is to"
+    },
+    {
+        "Test":  "T08_Context",
+        "WallMs":  1063,
+        "PromptEvalMs":  341.6,
+        "EvalTokens":  8,
+        "TPS":  11.59,
+        "Content":  "ZETA-4921"
+    }
+]

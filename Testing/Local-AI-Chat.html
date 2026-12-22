@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Local AI Chat (Ollama)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --user-bg: #1d4ed8;
+    --ai-bg: #0b1220;
+    --ok: #22c55e;
+    --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; height: 100vh;
+  }
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 17px; }
+  .controls { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
+  select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 13px;
+  }
+  .status { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: var(--ok); }
+  .dot.err { background: var(--err); }
+  #chat {
+    flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    max-width: 900px; width: 100%; margin: 0 auto;
+  }
+  .msg {
+    padding: 12px 16px; border-radius: 12px; max-width: 82%; line-height: 1.55;
+    white-space: pre-wrap; word-wrap: break-word; font-size: 14px;
+  }
+  .msg.user { align-self: flex-end; background: var(--user-bg); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.assistant { align-self: flex-start; background: var(--ai-bg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .msg.error { align-self: center; background: #450a0a; border: 1px solid var(--err); color: #fecaca; max-width: 95%; }
+  .meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .preview-img { max-width: 240px; max-height: 160px; border-radius: 8px; display: block; margin-bottom: 8px; border: 1px solid var(--border); }
+  footer {
+    background: var(--panel); border-top: 1px solid var(--border); padding: 12px 20px;
+  }
+  .composer { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  textarea {
+    flex: 1; min-width: 220px; resize: none; height: 56px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: inherit; font-size: 14px;
+  }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 14px;
+  }
+  button:hover { background: var(--accent-hover); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary { background: #334155; }
+  button.secondary:hover { background: #475569; }
+  .hint { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Local AI Chat (Ollama)</h1>
+  <div class="controls">
+    <span class="status"><span id="dot" class="dot"></span><span id="statusText">Checking...</span></span>
+    <select id="modelSelect"><option value="qwen3-vl:2b">qwen3-vl:2b</option></select>
+    <label style="display:flex;align-items:center;gap:4px;"><input id="thinkToggle" type="checkbox" /> Think</label>
+    <button class="secondary" style="padding:6px 10px;font-size:12px;" onclick="checkServer()">Refresh</button>
+    <button class="secondary" style="padding:6px 10px;font-size:12px;" onclick="clearChat()">Clear</button>
+  </div>
+</header>
+
+<div id="chat">
+  <div class="msg assistant">Ready! Chatting locally with <strong>Ollama</strong> (<code>127.0.0.1:11434</code>) — zero cloud calls. Send a message or attach a PNG/JPG image for vision analysis.</div>
+</div>
+
+<footer>
+  <div class="composer">
+    <div class="row">
+      <textarea id="prompt" placeholder="Ask anything... (Enter to send, Shift+Enter for new line)"></textarea>
+      <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <div class="row">
+        <input id="imgInput" type="file" accept="image/*" style="font-size:12px;color:var(--muted);" />
+        <span id="imgBadge" style="font-size:12px;color:#93c5fd;"></span>
+        <button id="clearImgBtn" class="secondary" style="padding:4px 8px;font-size:11px;display:none;" onclick="clearImage()">Remove image</button>
+      </div>
+      <span class="hint">100% offline &amp; stored on F:\AI-Workspace</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const OLLAMA_BASE = 'http://127.0.0.1:11434';
+let history = [];
+let pendingImageB64 = null;
+let pendingImageUrl = null;
+
+function setStatus(ok, text) {
+  document.getElementById('dot').className = 'dot ' + (ok ? 'ok' : 'err');
+  document.getElementById('statusText').textContent = text;
+}
+
+async function checkServer() {
+  try {
+    const [verRes, tagsRes] = await Promise.all([
+      fetch(OLLAMA_BASE + '/api/version'),
+      fetch(OLLAMA_BASE + '/api/tags')
+    ]);
+    const ver = await verRes.json();
+    const tags = await tagsRes.json();
+    const sel = document.getElementById('modelSelect');
+    const prev = sel.value;
+    sel.innerHTML = '';
+    (tags.models || []).forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.name; opt.textContent = m.name;
+      sel.appendChild(opt);
+    });
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    setStatus(true, 'Ollama v' + ver.version + ' connected');
+  } catch (e) {
+    setStatus(false, 'Ollama offline');
+  }
+}
+
+document.getElementById('imgInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return clearImage();
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingImageUrl = reader.result;
+    pendingImageB64 = reader.result.split(',')[1];
+    document.getElementById('imgBadge').textContent = file.name;
+    document.getElementById('clearImgBtn').style.display = 'inline-block';
+  };
+  reader.readAsDataURL(file);
+});
+
+function clearImage() {
+  pendingImageB64 = null; pendingImageUrl = null;
+  document.getElementById('imgInput').value = '';
+  document.getElementById('imgBadge').textContent = '';
+  document.getElementById('clearImgBtn').style.display = 'none';
+}
+
+function addMsg(cls, text, imgUrl = null) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ' + cls;
+  if (imgUrl) {
+    const img = document.createElement('img'); img.src = imgUrl; img.className = 'preview-img';
+    div.appendChild(img);
+  }
+  const span = document.createElement('span');
+  span.textContent = text;
+  div.appendChild(span);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return { div, span };
+}
+
+function clearChat() {
+  history = [];
+  clearImage();
+  document.getElementById('chat').innerHTML =
+    '<div class="msg assistant">Chat cleared. Ready!</div>';
+}
+
+async function sendMessage() {
+  const ta = document.getElementById('prompt');
+  const sendBtn = document.getElementById('sendBtn');
+  const text = ta.value.trim();
+  if (!text && !pendingImageB64) return;
+  const model = document.getElementById('modelSelect').value;
+  const think = document.getElementById('thinkToggle').checked;
+
+  const userMsg = { role: 'user', content: text || 'Describe this image.' };
+  if (pendingImageB64) userMsg.images = [pendingImageB64];
+  addMsg('user', userMsg.content, pendingImageUrl);
+  history.push(userMsg);
+  ta.value = '';
+  clearImage();
+  sendBtn.disabled = true;
+
+  const { div, span } = addMsg('assistant', 'Thinking...');
+  const t0 = performance.now();
+  let fullText = '';
+  try {
+    const res = await fetch(OLLAMA_BASE + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages: history, stream: true, think })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '', evalCount = 0, evalDur = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n'); buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const c = JSON.parse(line);
+        if (c.message && c.message.content) {
+          fullText += c.message.content;
+          span.textContent = fullText;
+          document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
+        }
+        if (c.done) { evalCount = c.eval_count || 0; evalDur = c.eval_duration || 0; }
+      }
+    }
+    const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+    const tps = evalDur > 0 ? (evalCount / (evalDur / 1e9)).toFixed(1) : '?';
+    const meta = document.createElement('div'); meta.className = 'meta';
+    meta.textContent = `${model} · ${elapsed}s · ${evalCount} tok · ${tps} tok/s`;
+    div.appendChild(meta);
+    history.push({ role: 'assistant', content: fullText });
+  } catch (e) {
+    div.className = 'msg error'; span.textContent = 'Error: ' + e.message; history.pop();
+  } finally {
+    sendBtn.disabled = false; ta.focus();
+  }
+}
+
+document.getElementById('prompt').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+checkServer();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+﻿[
+    {
+        "Req":  1,
+        "WallMs":  202,
+        "PromptEvalMs":  93.3,
+        "TPS":  27.07,
+        "Ok":  true
+    },
+    {
+        "Req":  2,
+        "WallMs":  182,
+        "PromptEvalMs":  89.5,
+        "TPS":  26.76,
+        "Ok":  true
+    },
+    {
+        "Req":  3,
+        "WallMs":  204,
+        "PromptEvalMs":  77.7,
+        "TPS":  26.15,
+        "Ok":  true
+    },
+    {
+        "Req":  4,
+        "WallMs":  173,
+        "PromptEvalMs":  85.5,
+        "TPS":  27.2,
+        "Ok":  true
+    },
+    {
+        "Req":  5,
+        "WallMs":  168,
+        "PromptEvalMs":  77.6,
+        "TPS":  27.24,
+        "Ok":  true
+    },
+    {
+        "Req":  6,
+        "WallMs":  186,
+        "PromptEvalMs":  88.8,
+        "TPS":  25.37,
+        "Ok":  true
+    },
+    {
+        "Req":  7,
+        "WallMs":  293,
+        "PromptEvalMs":  115.5,
+        "TPS":  12.67,
+        "Ok":  true
+    },
+    {
+        "Req":  8,
+        "WallMs":  251,
+        "PromptEvalMs":  134.6,
+        "TPS":  22.22,
+        "Ok":  true
+    },
+    {
+        "Req":  9,
+        "WallMs":  186,
+        "PromptEvalMs":  80.5,
+        "TPS":  27.61,
+        "Ok":  true
+    },
+    {
+        "Req":  10,
+        "WallMs":  209,
+        "PromptEvalMs":  99.9,
+        "TPS":  21.81,
+        "Ok":  true
+    }
+]

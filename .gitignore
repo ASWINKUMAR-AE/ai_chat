@@ -1,0 +1,17 @@
+# Exclude large binaries, downloaded archives, model weights, caches, and runtime data
+Ollama/Runtime/
+Ollama/Models/
+Ollama/Data/
+Ollama/Logs/
+LLMFit/Runtime/
+Downloads/
+Cache/
+Temp/
+Voice/
+*.zip
+*.msi
+*.gguf
+*.exe
+*.dll
+*.pid
+*.log

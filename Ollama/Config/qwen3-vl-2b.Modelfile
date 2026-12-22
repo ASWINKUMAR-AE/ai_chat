@@ -1,0 +1,4 @@
+FROM F:\AI-Workspace\Downloads\qwen3-vl-2b-gguf\Qwen3VL-2B-Instruct-Q4_K_M.gguf
+FROM F:\AI-Workspace\Downloads\qwen3-vl-2b-gguf\mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf
+PARAMETER temperature 0.2
+PARAMETER num_ctx 8192
